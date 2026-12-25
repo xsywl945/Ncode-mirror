@@ -228,6 +228,10 @@ def agent_files(staging):
     copy_to(os.path.join(DEPLOY, "agent", "models.json"), agent_dir, "models.json")
     copy_to(os.path.join(DEPLOY, "agent", "settings.json"), agent_dir, "settings.json")
     copy_to(os.path.join(DEPLOY, "agent", "APPEND_SYSTEM.md"), agent_dir, "APPEND_SYSTEM.md")
+    # 运行包同样物化 bin/agent/extensions（pi-web-search 等，pi 加载器扫 agentDir/extensions/）
+    ext_src = os.path.join(DEPLOY, "agent", "extensions")
+    if os.path.isdir(ext_src):
+        shutil.copytree(ext_src, os.path.join(agent_dir, "extensions"))
 
 
 def vendor_pi_goal(staging, pi_bin):
@@ -298,8 +302,8 @@ def collect_staging(linux):
 def write_zip(staging, out):
     if os.path.exists(out):
         os.remove(out)
-    EXECUTABLES = {"pi", "run.sh", "fd", "rg", "claude"}
-    TOOL_EXECUTABLES = {"jadx", "jadx-gui", "dex-tools", "apktool", "de4dot", "dnspy", "phpggc", "captcha_zoom.py"}
+    EXECUTABLES = {"pi", "run.sh", "run-auto.sh", "fd", "rg", "claude"}
+    TOOL_EXECUTABLES = {"jadx", "jadx-gui", "dex-tools", "apktool", "de4dot", "dnspy", "phpggc", "captcha_zoom.py", "nuclei", "bkcrack"}
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for root, _dirs, files in os.walk(staging):
             for f in files:

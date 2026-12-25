@@ -46,3 +46,10 @@
 - 归属核验：拿到 shell/战果先核对目标地址与 hostname/IP，确认不是本方环境；防止把自身被反制误报为目标漏洞。
 - 情报共享：worker 确认诱饵/蜜罐、假凭据、注入页后写入 findings/brief（资产标识+特征+判据），主代理按同族广播，避免其他 worker 重踩。
 - 预算：诱饵交互通常不计分，识别即止损，把预算留给真实资产。
+
+## 7. 部署环境速查（按实际运行处执行）
+- 两种形态：**容器镜像＝Kali**（`/app/tools`、`/app/knowledge`、`java8/java11/pg-local` 包装命令可用）；**Windows 实战包＝非 Kali**（上述包装命令与 `/app` 前缀不存在，PATH 上是 JDK 17（`java`）；php/nmap/hydra 等 Kali 工具缺失——缺就是缺，禁止现场安装，用 nuclei/fd/rg/curl/python/sqlmap 等本机可用项组合出等价能力）。
+- Windows 形态一切资产以环境变量 `NCODE_PROJECT_DIR`（worker 进程已注入）为准：`<根>/knowledge/`（含 `md-docs/web-skill/` Web CTF 精选手册）、`<根>/tools/dict/` 字典、`<根>/tools/java/`（ysoserial.jar、JNDIExploit.jar，JDK17 可运行）、`<根>/tools/nuclei/nuclei.exe`、`<根>/tools/bkcrack/bkcrack.exe`、`<根>/tools/sidecar/`（fd/rg）。工作区里没有这些目录的链接时，一律回 `NCODE_PROJECT_DIR` 根下找，不要在工作区里反复找。
+- kb 检索（ncode-kb skill）已支持 `NCODE_PROJECT_DIR` 解析；仍可用 `NCODE_KB_DIRS`/`NCODE_RG` 显式指定。
+- Web CTF 手册速查：`<根>/knowledge/md-docs/web-skill/`（waf-bypass、waf-bypass-methodology、ctf-ops、recon-fanout、recon-spiral、src-hunt-playbook、hacktricks_usage、kali-kit）——开题先翻对应 SKILL.md，直接 read 或 rg。
+- 后文提示词若声称「运行环境是 Kali」，以本节实际探测结果为准。

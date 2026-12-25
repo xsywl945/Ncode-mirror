@@ -4,8 +4,8 @@
 用法：
   python3 kb.py "关键词 空格 分词" [limit]
 
-扫描 NCODE_KB_DIRS（os.pathsep 分隔；缺省 /app/knowledge 全库）。
-rg 优先（NCODE_RG、工作目录/仓库旁挂 tools/sidecar、PATH），缺失时 grep -ril 回退。
+扫描 NCODE_KB_DIRS（os.pathsep 分隔；缺省 NCODE_PROJECT_DIR/knowledge → /app/knowledge → 工作目录旁挂 knowledge）。
+rg 优先（NCODE_RG、NCODE_PROJECT_DIR 及工作目录/仓库旁挂 tools/sidecar、项目根、PATH），缺失时 grep -ril 回退。
 打分与 ts 版一致：命中词数计分；JSONL 按行取最佳；按 Python 脚本、其它脚本、
 文档/数据三档展示，每档最多 limit 条。未命中提示 ncode-ghsearch。
 """
@@ -40,7 +40,12 @@ def scan_dirs():
     env = os.environ.get("NCODE_KB_DIRS", "").strip()
     if env:
         return [d for d in env.split(os.pathsep) if os.path.isdir(d)]
-    for root in ("/app/knowledge", os.path.join(os.getcwd(), "knowledge")):
+    roots = []
+    proj = os.environ.get("NCODE_PROJECT_DIR", "").strip()
+    if proj:
+        roots.append(os.path.join(proj, "knowledge"))
+    roots.extend(["/app/knowledge", os.path.join(os.getcwd(), "knowledge")])
+    for root in roots:
         if os.path.isdir(root):
             return [root]
     return []
@@ -51,9 +56,13 @@ def resolve_rg():
     root = os.path.dirname(os.path.abspath(__file__))
     for _ in range(3):
         root = os.path.dirname(root)
+    proj = os.environ.get("NCODE_PROJECT_DIR", "").strip()
+    bases = ([proj] if proj else []) + [os.getcwd(), root]
     candidates = [os.environ.get("NCODE_RG")]
-    for base in (os.getcwd(), root):
+    for base in bases:
         candidates.append(os.path.join(base, "tools", "sidecar", name))
+    if proj:
+        candidates.append(os.path.join(proj, name))
     for p in candidates:
         if p and os.path.isfile(p):
             return p
