@@ -224,8 +224,8 @@ test("调度档位：仅 medium/max 且缺省 max，首轮 hard/多 flag 强制 
 
 	const medium = dispatchPreamble(base, "任务单正文", "claude", "medium");
 	assert.match(medium, /调度档位 thinking=medium（仅 medium\/max）/);
-	assert.match(medium, /工具调用预算：每轮 200 次/);
-	assert.match(medium, /第 210 次强制关闭/);
+	assert.match(medium, /工具调用预算：每轮 300 次/);
+	assert.match(medium, /第 310 次强制关闭/);
 	assert.doesNotMatch(medium, /解题时限/);
 	const max = dispatchPreamble(base, "任务单正文", "pi", "max");
 	assert.match(max, /调度档位 thinking=max/);
