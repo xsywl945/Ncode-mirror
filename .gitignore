@@ -68,3 +68,6 @@ extension/rules/
 
 # GitHub 快照导出临时产物
 /_export/
+
+# 本地构建缓存（claude-sdk sidecar 等）
+.cache/
